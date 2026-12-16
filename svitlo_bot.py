@@ -71,7 +71,7 @@ def send_photo(png, caption):
 def send_day(head_img, head_txt, date_iso, groups):
     """Картинка + текст в подписи; если Pillow нет или упало — просто текст."""
     caption = head_txt + "\n" + "\n".join(
-        f"<b>{g}</b>: " + (", ".join(f"{fmt_t(a)}–{fmt_t(b)}" for a, b, k in groups.get(g) or []) or "без отключений")
+        f"<b>{g}</b>: " + (", ".join(f"{fmt_t(a)}–{fmt_t(b)}" for a, b, k in groups.get(g) or []) or "без відключень")
         for g in (x.strip() for x in GROUPS))
     try:
         import svitlo_img
@@ -149,14 +149,14 @@ def render_day(date_iso, groups):
         g = g.strip()
         iv = groups.get(g)
         if iv is None:
-            lines.append(f"<b>{g}</b>: нет данных")
+            lines.append(f"<b>{g}</b>: немає даних")
             continue
         if not iv:
-            lines.append(f"<b>{g}</b>: 💡 без отключений")
+            lines.append(f"<b>{g}</b>: 💡 без відключень")
             continue
         off_total = sum(e - s for s, e, k in iv if k == "off")
         parts = [f"{'🔴' if k == 'off' else '🟡'} {fmt_t(s)}–{fmt_t(e)}" for s, e, k in iv]
-        lines.append(f"<b>{g}</b> (без света {off_total / 60:g} ч):\n" + "\n".join(parts))
+        lines.append(f"<b>{g}</b> (без світла {off_total / 60:g} год):\n" + "\n".join(parts))
     return "\n".join(lines)
 
 
@@ -192,11 +192,11 @@ def check(st):
         if old == new:
             continue
         if first_run:
-            head, tag = "🤖 Бот запущен. Текущий график:", None
+            head, tag = "🤖 Бот запущено. Поточний графік:", None
         elif old is None:
-            head, tag = "🆕 <b>Опубликован график</b>", "Новий графік"
+            head, tag = "🆕 <b>Опубліковано графік</b>", "Новий графік"
         else:
-            head, tag = "⚠️ <b>График изменился</b>", "Графік змінився"
+            head, tag = "⚠️ <b>Графік змінився</b>", "Графік змінився"
         send_day(tag, head, d, new_days[d])
 
     st["days"] = {d: v for d, v in new_days.items() if d >= today}
@@ -218,7 +218,7 @@ def remind(st):
                 left = (start - now).total_seconds() / 60
                 if 0 < left <= REMIND_BEFORE and key not in st["reminded"]:
                     st["reminded"].append(key)
-                    send(f"⏰ <b>{g}</b>: отключение через {int(left)} мин ({fmt_t(s)}–{fmt_t(e)})")
+                    send(f"⏰ <b>{g}</b>: відключення через {int(left)} хв ({fmt_t(s)}–{fmt_t(e)})")
 
 
 def handle_commands(st):
@@ -235,9 +235,9 @@ def handle_commands(st):
         if (msg.get("text") or "").startswith("/graf"):
             days = st.get("days", {})
             if not days:
-                send("Пока нет данных")
+                send("Поки немає даних")
             for d in sorted(days):
-                send_day(None, "📋 Текущий график", d, days[d])
+                send_day(None, "📋 Поточний графік", d, days[d])
 
 
 def main():
